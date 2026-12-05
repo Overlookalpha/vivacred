@@ -50,14 +50,14 @@ export function createPaymentFollowup(api){
   }catch{alert('Não foi possível conferir os avisos atualizados. Nenhum contato de cobrança foi aberto.');return false;}
  }
  const preparandoContatos=new Set();
- async function openContact(id){
+ async function openContact(id,options={}){
   if(preparandoContatos.has(id))return false;
   preparandoContatos.add(id);
   try{
    if(!await canContact(id))return false;
    const expected=await load(id);
    const {parcel,loan}=expected;
-   const prepared=prepararWhatsAppParcela(parcel,loan,api.now?.()||new Date());
+   const prepared=prepararWhatsAppParcela(parcel,loan,api.now?.()||new Date(),options);
    if(api.recordContact)await api.recordContact(expected,prepared);
    (api.presentContact||mostrarMensagemWhatsApp)(prepared);
    return true;

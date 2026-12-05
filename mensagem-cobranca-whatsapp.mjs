@@ -1,7 +1,7 @@
 import {dateKey,displayDate} from './vencimentos.mjs';
 import {calcularCobrancaParcela} from './cobranca-parcela.mjs';
 // Text preparation only. No writes, notifications or automatic sending.
-export function prepararWhatsAppParcela(parcela,emprestimo,now=new Date()){
+export function prepararWhatsAppParcela(parcela,emprestimo,now=new Date(),options={}){
  if(!parcela||!emprestimo||['pago','perdido','cancelado','finalizado'].includes(parcela.status)||emprestimo.finalizado||['quitado','finalizado','perdido','cancelado','rejeitado'].includes(emprestimo.status))throw Error('Esta parcela ou empréstimo está encerrado.');
  const pais=emprestimo.pais||'BR';
  const vencimento=dateKey(parcela.vencimento,pais),hoje=dateKey(now,pais);
@@ -29,6 +29,17 @@ export function prepararWhatsAppParcela(parcela,emprestimo,now=new Date()){
   linhas.push(`➕ Multa: ${money(cobranca.multa)}`,`➕ Juros até hoje: ${money(cobranca.juros)}`,`📌 Total atualizado: ${money(cobranca.totalAtualizado)}`);
   if(parcela.acordoSemEncargos===true)linhas.push('🤝 Acordo sem multa e juros respeitado nesta parcela.');
   linhas.push('','Se já pagou, envie o comprovante para conferência. Caso precise combinar uma data de pagamento, fale connosco por aqui.');
+ }
+ if(options.solicitada===true){
+  linhas.splice(0,linhas.length,
+   `Olá, ${nome}! Conforme solicitado, seguem os dados para ${dias>0?'antecipar o pagamento':'o pagamento'} da sua parcela no VivaCred:`, '',
+   `📄 Empréstimo: ${parcela.emprestimoId||emprestimo.id||'—'}`,
+   `📋 Parcela: ${numero}`,
+   `📅 Vencimento: ${displayDate(vencimento)}`,
+   `💰 Valor a pagar: ${money(cobranca.totalAtualizado)}`);
+  // Chave de RECEBIMENTO do VivaCred já usada nas faturas; nunca usar o Pix do cliente.
+  if(pais==='BR')linhas.push('🔑 Chave Pix: 51998920455');
+  linhas.push('', 'Após pagar, envie o comprovante para conferência. A parcela será baixada após confirmarmos o recebimento.', '', 'Obrigado! — VivaCred');
  }
  const mensagem=linhas.join('\n');
  return {mensagem,diasRestantes:dias,url:'https://wa.me/'+telefone+'?text='+encodeURIComponent(mensagem)};

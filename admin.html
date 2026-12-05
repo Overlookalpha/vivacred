@@ -4463,11 +4463,8 @@ if(parcela.pago >= parcela.valor){
 
   "<button onclick=\"confirmarParcela('"+parcela.id+"')\">Confirmar</button>";
 
-  if(new Date() > venc && parcela.pago < parcela.valor){
-
-    botoes +=
-"<br><br><button style='background:#ff9800;color:white;' onclick=\"cobrarCliente('"+parcela.id+"')\">📱 Cobrar Cliente</button>";
-
+  if(!["pago","perdido","cancelado","finalizado"].includes(parcela.status)){
+    botoes += "<br><br><button style='background:#15803d;color:white;min-height:44px;' onclick=\"enviarCobrancaParcela('"+parcela.id+"')\">📱 Enviar cobrança</button>";
   }
 
 }
@@ -4840,6 +4837,7 @@ console.log("Erro Telegram:", erro);
 // 🏠 ABA: DASHBOARD — Cobrar cliente pelo WhatsApp
 // ================================================
 window.cobrarCliente = (parcelaId)=>acompanhamentoPagamento.openContact(parcelaId);
+window.enviarCobrancaParcela = (parcelaId)=>acompanhamentoPagamento.openContact(parcelaId,{solicitada:true});
 
  // ================================================
 // 📲 NOTIFICAÇÕES MANUAIS DE WHATSAPP (pedido / aprovação / parcela paga)

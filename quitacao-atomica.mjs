@@ -26,6 +26,9 @@ export async function prepararQuitacaoAtomica(api,tx,parcel,loan,preview,operati
   const adiantado=inicio(dataReal)<inicio(vencimento);
   tx.update(userRef,{isaCoins:saldo+moedas.total,pagamentosAdiantados:Number(user.pagamentosAdiantados||0)+(adiantado?1:0),...(moedas.indicacao?{indicacaoPremiada:true}:{})});
   if(indicadorRef)tx.update(indicadorRef,{isaCoins:Number(indicador.isaCoins||0)+5000});
+  if(moedas.total>0)tx.set(api.doc(api.db,'usuarios/'+uid+'/historicoIsaCoins','pagamento_'+operationId),{userId:uid,quantidade:moedas.total,motivo:'Pagamento da parcela '+parcel.numero,emprestimoId:parcel.emprestimoId,numeroParcela:parcel.numero||null,componentes:{base:moedas.base,antecipacao:moedas.antecipacao,quitacao:moedas.quitacao,indicacao:moedas.indicacao},origem:'pagamento',criadoEm:api.serverTimestamp()});
+  if(indicadorRef)tx.set(api.doc(api.db,'usuarios/'+user.indicadoPor+'/historicoIsaCoins','indicacao_'+operationId),{userId:user.indicadoPor,quantidade:5000,motivo:'Indicação: primeiro empréstimo quitado pelo cliente indicado',emprestimoId:parcel.emprestimoId,origem:'indicacao',criadoEm:api.serverTimestamp()});
+
   tx.update(api.doc(api.db,'emprestimos',parcel.emprestimoId),{parcelasPagas:pagas+1,finalizado,status:finalizado?'finalizado':'ativo'});
   const notificar=(id,userId,titulo,mensagem)=>tx.set(api.doc(api.db,'notificacoes',id),{userId,titulo,mensagem,lida:false,data:api.serverTimestamp()});
   const moeda=loan.pais==='PT'?'€':'R$';

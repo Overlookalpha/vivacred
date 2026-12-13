@@ -25,6 +25,7 @@ export function criarHistoricoCliente(api){
    const data=await carregarHistoricoCliente(api,uid),{user,credito,contratos,linhas,totais}=data;
    title.textContent=user.nome||'Cliente';status.textContent='Histórico consultado agora · '+contratos.length+' empréstimo(s) / solicitação(ões) · '+linhas.length+' parcela(s).';
    node('p',[user.email,user.telefone].filter(Boolean).join(' · '),body);
+   const coins=node('button','🪙 Histórico de Isacoins',body);coins.type='button';coins.dataset.isacoinsCliente=uid;
    for(const warning of data.warnings){const p=node('p',warning,body);p.setAttribute('role','alert');p.style.color='var(--danger,#b91c1c)';}
    const overview=node('div',null,body);overview.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px';
    for(const pais of ['BR','PT']){

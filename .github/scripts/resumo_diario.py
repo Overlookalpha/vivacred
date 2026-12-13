@@ -181,6 +181,13 @@ def registrar_bonus_aniversario(transaction, usuario_ref, hoje, cliente_em_atras
         }
     )
     transaction.update(usuario_ref, dados_processamento)
+    transaction.set(usuario_ref.collection("historicoIsaCoins").document("aniversario_" + str(hoje.year)), {
+        "userId": usuario_ref.id,
+        "quantidade": BONUS_ANIVERSARIO_ISACOIN,
+        "motivo": "Bônus de aniversário · " + str(hoje.year),
+        "origem": "aniversario",
+        "criadoEm": firestore.SERVER_TIMESTAMP,
+    })
     return "concedido"
 
 

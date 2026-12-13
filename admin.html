@@ -532,6 +532,8 @@ import {salvarDispensa} from './dispensar-pendencias.mjs';
 import {criarAvisosRecebimento} from './avisos-recebimento.mjs?v=link-direto-20261127';
 import {agruparParcelasEmprestimos} from './carregamento-emprestimos.mjs';
 import {diasAte} from './painel-emprestimos.mjs';
+import {criarHistoricoIsaCoins} from './historico-isacoins-ui.mjs';
+import {creditarIsaCoinsComHistorico} from './historico-isacoins.mjs';
 import {prepararQuitacaoAtomica} from "./quitacao-atomica.mjs";
 import {detalhesExtrato} from "./extrato-detalhes.mjs";
 
@@ -3029,6 +3031,7 @@ const apiConferenciaPagamento = {db,auth,doc,runTransaction,serverTimestamp,prep
  acumularFinanceiroNoLote(tx,loan.pais||parcel.pais||"BR",{impactoCaixa:dist.valorLiquido,repasseEvelyn:dist.repasseEvelyn,lucroLiquido:dist.lucroLiquido});
 }};
 const historicoCompletoCliente = criarHistoricoCliente({db,auth,doc,collection,query,where,getDocFromServer,getDocsFromServer});
+criarHistoricoIsaCoins({db,doc,collection,query,where,getDocFromServer,getDocsFromServer});
 const historicoCobrancas = criarHistoricoCobrancas({db,auth,doc,collection,query,where,getDocsFromServer,runTransaction,serverTimestamp});
 const confirmacaoPagamento = criarConfirmacaoPagamento({db,doc,collection,query,where,getDocFromServer,getDocsFromServer,registrar:historicoCobrancas.registrar});
 const acompanhamentoPagamento = createPaymentFollowup({recordContact:historicoCobrancas.registrar,db,auth,doc,collection,query,where,getDocFromServer,getDocsFromServer,runTransaction,serverTimestamp,calculate:calcularCobrancaParcela,refresh:async()=>{await calcularFinanceiro();const modal=document.getElementById("modalParcelas");if(modal?.style.display==="flex"&&modal.dataset.emprestimoId)await window.abrirParcelas(modal.dataset.emprestimoId);}});
@@ -4228,9 +4231,7 @@ if(userSnap.exists()){
 
  const userData = userSnap.data();
 
- await updateDoc(userRef,{
-  isaCoins: (userData.isaCoins || 0) + 100
- });
+ await creditarIsaCoinsComHistorico({db,auth,doc,runTransaction,serverTimestamp},dados.userId,100,'Aprovação do empréstimo '+id,'aprovacao_'+id);
 
 }
  const hoje = new Date();
@@ -5297,6 +5298,8 @@ ${user.notasInternas ? "📝 <b>Nota:</b> " + escaparHTML(user.notasInternas) + 
       📝 Notas
     </button>
 
+    <button type="button" data-isacoins-cliente="${escaparHTML(id)}">🪙 Histórico de Isacoins</button>
+
     <button onclick="editarUsuarioFirestore('${id}')">
       Editar
     </button>
@@ -6038,35 +6041,12 @@ window.alternarStatusUsuarioFirestore = async function(id){
 
 }
   window.adicionarIsaCoin = async function(id){
-
- const valor = prompt("Quantidade de ISAcoin:");
-
- if(valor === null) return;
-
- if(Number(valor) <= 0){
-  alert("Valor inválido");
-  return;
- }
-
- const ref = doc(db,"usuarios",id);
-
- const snap = await getDoc(ref);
-
- if(!snap.exists()){
-  alert("Usuário não encontrado");
-  return;
- }
-
- const dados = snap.data();
-
- await updateDoc(ref,{
-  isaCoins: (dados.isaCoins || 0) + Number(valor)
- });
-
- alert("ISAcoin adicionada!");
-
- renderizarUsuarios();
-
+ const valor=prompt('Quantidade de Isacoins:');if(valor===null)return;
+ const quantidade=Number(valor);if(!Number.isSafeInteger(quantidade)||quantidade<=0){alert('Informe uma quantidade inteira positiva.');return;}
+ const motivo=prompt('Motivo do crédito (ficará no histórico):');if(motivo===null)return;if(!motivo.trim()){alert('Informe o motivo.');return;}
+ const operationId=doc(collection(db,'operacoesIsaCoins')).id;
+ try{await creditarIsaCoinsComHistorico({db,auth,doc,runTransaction,serverTimestamp},id,quantidade,motivo,operationId);alert('Isacoins adicionados e registrados no histórico.');renderizarUsuarios();}
+ catch(e){alert('Não foi possível registrar o crédito: '+e.message);}
 }
 // ================================================
 // ⚠️ CÓDIGO NÃO UTILIZADO (legado)

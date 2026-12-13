@@ -393,6 +393,12 @@ Histórico de Empréstimos ▼
 <h3>Configurações</h3>
 
 <div class="card">
+<h4>🪙 Histórico geral de Isacoins</h4>
+<p>Veja todos os clientes juntos: data, quantidade, motivo, parcelas, aniversários, estornos e saques confirmados.</p>
+<button type="button" data-historico-isacoins-geral>Abrir histórico geral de Isacoins</button>
+</div>
+
+<div class="card">
 
 <h4>👥 Usuários</h4>
 
@@ -534,6 +540,7 @@ import {criarAvisosRecebimento} from './avisos-recebimento.mjs?v=link-direto-202
 import {agruparParcelasEmprestimos} from './carregamento-emprestimos.mjs';
 import {diasAte} from './painel-emprestimos.mjs';
 import {iniciarAniversariosAdmin} from './aniversarios-admin.mjs';
+import {criarHistoricoGeralIsaCoins} from './historico-isacoins-geral-ui.mjs';
 import {criarHistoricoIsaCoins} from './historico-isacoins-ui.mjs';
 import {creditarIsaCoinsComHistorico} from './historico-isacoins.mjs';
 import {prepararQuitacaoAtomica} from "./quitacao-atomica.mjs";
@@ -3034,6 +3041,7 @@ const apiConferenciaPagamento = {db,auth,doc,runTransaction,serverTimestamp,prep
 }};
 const historicoCompletoCliente = criarHistoricoCliente({db,auth,doc,collection,query,where,getDocFromServer,getDocsFromServer});
 criarHistoricoIsaCoins({db,doc,collection,query,where,getDocFromServer,getDocsFromServer});
+criarHistoricoGeralIsaCoins({db,collection,getDocsFromServer});
 const historicoCobrancas = criarHistoricoCobrancas({db,auth,doc,collection,query,where,getDocsFromServer,runTransaction,serverTimestamp});
 const confirmacaoPagamento = criarConfirmacaoPagamento({db,doc,collection,query,where,getDocFromServer,getDocsFromServer,registrar:historicoCobrancas.registrar});
 const acompanhamentoPagamento = createPaymentFollowup({recordContact:historicoCobrancas.registrar,db,auth,doc,collection,query,where,getDocFromServer,getDocsFromServer,runTransaction,serverTimestamp,calculate:calcularCobrancaParcela,refresh:async()=>{await calcularFinanceiro();const modal=document.getElementById("modalParcelas");if(modal?.style.display==="flex"&&modal.dataset.emprestimoId)await window.abrirParcelas(modal.dataset.emprestimoId);}});

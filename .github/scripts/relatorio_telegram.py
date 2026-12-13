@@ -2,6 +2,21 @@
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from html import escape
+from urllib.parse import quote
+import re
+
+
+def mensagem_aniversario(cliente):
+    frases = [f"Olá, {cliente.get('nome') or 'cliente'}! 🎂 A equipe IsaCred deseja um feliz aniversário, com muita saúde, alegria e realizações!"]
+    status = cliente.get("bonusStatus")
+    if status == "concedido":
+        frases.append("🎁 O seu bônus de aniversário de 5.000 Isacoins foi creditado na sua conta.")
+    elif status == "negado_atraso":
+        frases.append("O bônus de aniversário não foi liberado porque foram identificadas parcelas em atraso. Se precisar conferir os pagamentos, fale conosco.")
+    else:
+        frases.append("O bônus de aniversário é analisado pelo sistema conforme as regras e a situação das parcelas. Confira sua conta após o processamento.")
+    frases.append("Agradecemos por fazer parte da IsaCred. Aproveite o seu dia!")
+    return "\n\n".join(frases)
 
 
 def moeda(v, pais="BR"):
@@ -94,6 +109,18 @@ def montar_relatorio(d, previa=False):
         + "\nEssa lista não representa solicitações de saque.")
     for campo, titulo in [('aniversariosHoje', '🎂 ANIVERSÁRIOS HOJE'), ('aniversarios7Dias', '🎈 ANIVERSÁRIOS NOS PRÓXIMOS 7 DIAS')]:
         mensagens.append(f"<b>{titulo}</b>\n" + ('\n'.join(f"• {esc(a['nome'])} • {a['idade']} anos" + (f" • em {a['diasRestantes']} dias" if 'diasRestantes' in a else '') for a in d[campo]) or 'Nenhum registrado para o período.'))
+    for cliente in d["aniversariosHoje"]:
+        texto = mensagem_aniversario(cliente)
+        card = "🎂 <b>MENSAGEM DE ANIVERSÁRIO PRONTA</b>\n<pre>" + esc(texto) + "</pre>"
+        telefone = re.sub(r"\D", "", str(cliente.get("telefone") or ""))
+        pattern = r"351\d{9}" if cliente.get("pais") == "PT" else r"55\d{10,11}"
+        if re.fullmatch(pattern, telefone):
+            link = "https://wa.me/" + telefone + "?text=" + quote(texto, safe="")
+            card += '\n<a href="' + esc(link) + '">Abrir mensagem no WhatsApp</a>'
+        else:
+            card += "\nConfira o telefone no cadastro antes de enviar."
+        card += "\nNada foi enviado automaticamente ao cliente."
+        mensagens.append(card)
     mensagens.append("✅ <b>RELATÓRIO CONCLUÍDO</b>\nDados consultados no sistema. Nenhuma cobrança foi enviada aos clientes.\n"
                     "Conquistas, progresso de recebimentos e mudanças desde ontem serão exibidos somente quando houver comparação de histórico validada.\n"
                     '<a href="https://overlookalpha.github.io/vivacred/admin.html">Abrir administrador</a>')

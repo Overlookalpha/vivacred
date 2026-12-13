@@ -3,6 +3,7 @@ const inteiro=v=>Number.isSafeInteger(Number(v))&&Number(v)>0?Number(v):null;
 export function reunirHistoricoIsaCoins(uid,user,{lancamentos=[],pagamentos=[],saques=[]}={}){
  const rows=new Map(),add=x=>{if(!rows.has(x.chave))rows.set(x.chave,x);};
  for(const x of lancamentos){if(x.userId!==uid||!inteiro(x.quantidade))continue;add({...x,chave:x.id,data:timestamp(x.criadoEm),registrado:true});}
+ for(const x of (user.historicoAjustesIsaCoins||[])){if(x.userId!==uid||!Number.isSafeInteger(Number(x.quantidade))||Number(x.quantidade)===0)continue;add({...x,chave:x.id,data:timestamp(x.criadoEm),registrado:true});}
  for(const p of pagamentos){if(p.userId!==uid||!inteiro(p.isaCoinsCreditadas))continue;
   add({chave:'pagamento_'+p.id,quantidade:Number(p.isaCoinsCreditadas),data:timestamp(p.em),motivo:'Pagamento da parcela '+(p.numeroParcela||'—'),emprestimoId:p.emprestimoId,parcelaId:p.parcelaId,numeroParcela:p.numeroParcela,componentes:{antecipacao:p.bonusAntecipacaoISC||0,quitacao:p.bonusQuitacaoISC||0,indicacao:p.bonusIndicacaoISC||0},origem:'historico_pagamentos',registrado:true});
  }

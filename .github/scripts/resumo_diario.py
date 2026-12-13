@@ -308,6 +308,8 @@ def gerar_diagnostico(db):
                     {
                         "nome": user.get("nome", "Cliente"),
                         "idade": aniversario["idade"],
+                        "telefone": user.get("telefone", ""),
+                        "pais": user.get("pais", "BR"),
                         "bonusStatus": user.get("bonusAniversarioStatus")
                         if str(user.get("bonusAniversarioProcessadoAno") or "") == str(hoje.year)
                         else None,

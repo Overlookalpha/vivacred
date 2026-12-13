@@ -30,4 +30,21 @@ class RelatorioTest(unittest.TestCase):
         self.assertNotIn('Ana',copias[0])
         self.assertTrue(all(len(m)<4096 for m in mensagens))
 
+class AniversarioTelegramTest(unittest.TestCase):
+    def test_textos_respeitam_concessao(self):
+        from relatorio_telegram import mensagem_aniversario
+        self.assertIn("foi creditado",mensagem_aniversario({"nome":"Teste", "bonusStatus":"concedido"}))
+        self.assertIn("não foi liberado",mensagem_aniversario({"nome":"Teste", "bonusStatus":"negado_atraso"}))
+        self.assertNotIn("foi creditado",mensagem_aniversario({"nome":"Teste"}))
+
+    def test_relatorio_tem_texto_e_link_sem_enviar_ao_cliente(self):
+        zero={"BR":0,"PT":0}
+        d={k:zero for k in ["caixaDisponivel","dinheiroNaRua","totalAReceber","aportes","lucroLiquido","repasseEvelyn"]}
+        d.update(clientesTotal=1,clientesAtivos=1,isacoinTotalCirculacao=0,vencendo=[],atrasados=[],proximosSaques=[],aniversarios7Dias=[],aniversariosHoje=[{"nome":"Teste <script>","idade":42,"bonusStatus":"concedido","telefone":"+55 11 99999-9999","pais":"BR"}])
+        texto="\n".join(montar_relatorio(d))
+        self.assertIn("MENSAGEM DE ANIVERSÁRIO PRONTA",texto)
+        self.assertIn("https://wa.me/5511999999999",texto)
+        self.assertIn("Teste &lt;script&gt;",texto)
+        self.assertIn("Nada foi enviado automaticamente",texto)
+
 if __name__=='__main__':unittest.main()
